@@ -6,6 +6,9 @@
 # PostgreSQL est exposé sur le port 5433 de l'hôte (et non 5432) afin de ne
 # pas entrer en conflit avec une installation PostgreSQL locale. L'URL de
 # connexion par défaut dans .env.example utilise donc le port 5433.
+#
+# Redis est exposé sur le port 6380 (et non 6379) pour cohabiter avec un Redis
+# déjà installé sur la machine (par exemple dans WSL).
 # ---------------------------------------------------------------------------
 services:
   db:
@@ -32,7 +35,7 @@ services:
     restart: unless-stopped
     command: ["redis-server", "--appendonly", "yes"]
     ports:
-      - "6379:6379"
+      - "6380:6379"
     volumes:
       - docagent_redisdata:/data
     healthcheck:

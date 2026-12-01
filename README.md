@@ -103,6 +103,11 @@ celery -A agentdoc worker --loglevel=info
 > (et non `5432`) pour cohabiter avec une installation locale. L'URL par
 > défaut dans `.env.example` est donc
 > `postgres://docagent:docagent@127.0.0.1:5433/docagent`.
+>
+> **Port Redis** : Redis est publié sur `6380` (et non `6379`) pour cohabiter
+> avec un Redis déjà installé (par exemple dans WSL). Les URL par défaut sont
+> donc `redis://127.0.0.1:6380/0` (broker) et `redis://127.0.0.1:6380/1`
+> (résultats).
 
 ### Utiliser PostgreSQL local (Windows, sans Docker)
 
@@ -283,8 +288,8 @@ Réponse une fois terminé (extrait) :
 | `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1` | Hôtes autorisés |
 | `CORS_ALLOW_ALL_ORIGINS` | `True` | Ouvre l'API à tous les fronts |
 | `DATABASE_URL` | `postgres://docagent:docagent@127.0.0.1:5433/docagent` | PostgreSQL + pgvector |
-| `CELERY_BROKER_URL` | `redis://127.0.0.1:6379/0` | Broker Celery |
-| `CELERY_RESULT_BACKEND` | `redis://127.0.0.1:6379/1` | Backend de résultats |
+| `CELERY_BROKER_URL` | `redis://127.0.0.1:6380/0` | Broker Celery |
+| `CELERY_RESULT_BACKEND` | `redis://127.0.0.1:6380/1` | Backend de résultats |
 | `OPENAI_API_KEY` | — | **Obligatoire** |
 | `OPENAI_MODEL` | `gpt-4o-mini` | Modèle de chat |
 | `OPENAI_EMBEDDING_MODEL` | `text-embedding-3-small` | Modèle d'embedding (1536 dims) |
@@ -331,7 +336,10 @@ un LLM factice : ni clé OpenAI, ni réseau, ni Redis ne sont nécessaires.
 
 | Symptôme | Cause / solution |
 |---|---|
+| `connection timeout expired` | `.env` absent : Django retombe sur le port `5433` (Docker). Créer `.env` et démarrer `docker compose up -d`. |
 | `extension "vector" is not available` | Utiliser l'image `pgvector/pgvector` (fournie) et vérifier `docker compose up -d`. |
+| `'VectorExtension' object has no attribute 'hints'` | pgvector 0.3.6 incompatible avec Django 6.1 ; la migration utilise `CreateExtension("vector")`. |
+| Redis `6379` déjà utilisé | Le compose publie Redis sur `6380` ; adapter `CELERY_BROKER_URL` si besoin. |
 | `OPENAI_API_KEY est absente` | Renseigner `.env`, redémarrer API et worker. |
 | Document bloqué en `en_attente` | Worker Celery non démarré ou Redis injoignable. |
 | `celery: command not found` | Activer le venv ; sous Windows ajouter `--pool=solo`. |

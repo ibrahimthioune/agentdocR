@@ -6,6 +6,7 @@ Active l'extension PostgreSQL ``vector`` (pgvector) puis crée les tables
 
 import django.db.models.deletion
 import pgvector.django
+from django.contrib.postgres.operations import CreateExtension
 from django.db import migrations, models
 
 
@@ -16,7 +17,11 @@ class Migration(migrations.Migration):
 
     operations = [
         # CREATE EXTENSION IF NOT EXISTS vector;
-        pgvector.django.VectorExtension(),
+        # On utilise directement CreateExtension de Django : VectorExtension de
+        # pgvector 0.3.6 ne renseigne pas l'attribut ``hints`` attendu par
+        # Django 6.1 (AttributeError: 'VectorExtension' object has no attribute
+        # 'hints'). Le SQL généré est identique.
+        CreateExtension("vector"),
         migrations.CreateModel(
             name="Document",
             fields=[
