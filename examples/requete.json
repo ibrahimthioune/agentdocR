@@ -1,0 +1,4 @@
+{
+  "titre": "Compte rendu de réunion - Lancement DocAgent",
+  "contenu_brut": "La réunion de lancement du projet DocAgent s'est tenue le 12 mars 2026 dans les locaux de l'équipe. Étaient présents Alice Martin (cheffe de projet), Karim Benali (développeur backend) et Sofia Lopez (designer). Le projet doit être livré le 14 mars à 9h pour la Nuit de l'Info. Alice a rappelé que l'objectif est de créer un assistant capable d'analyser, corriger et synthétiser des documents. Karim doit terminer l'API avant le 13 mars. Sofia doit préparer les maquettes pour le 13 mars également. Un point bloquant a été identifié : la clé API OpenAI n'est pas encore disponible. Le budget prévu est de 500 euros. La prochaine réunion est fixée au 13 mars 2026 à 18h. Il faudra aussi prévoir une démonstration de 5 minutes pour le jury."
+}

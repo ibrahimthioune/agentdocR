@@ -1,0 +1,25 @@
+# ---------------------------------------------------------------------------
+# DocAgent - dépendances Python
+# Installation : python -m pip install -r requirements.txt
+# ---------------------------------------------------------------------------
+
+# Framework web / API
+Django==6.1.3
+djangorestframework==3.18.3
+django-cors-headers==4.9.0
+django-environ==0.12.1
+
+# Base de données PostgreSQL + extension vectorielle pgvector
+psycopg[binary]==3.3.9
+pgvector==0.3.6
+
+# Tâches asynchrones
+celery==5.7.0
+redis==8.2.0
+
+# Orchestration IA (LangChain + OpenAI)
+langchain==0.3.30
+langchain-core==0.3.86
+langchain-openai==0.3.35
+langchain-text-splitters==0.3.11
+openai==2.54.0

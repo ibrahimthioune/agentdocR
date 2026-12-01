@@ -1,0 +1,46 @@
+# ---------------------------------------------------------------------------
+# DocAgent - services d'infrastructure
+#
+#   docker compose up -d
+#
+# PostgreSQL est exposé sur le port 5433 de l'hôte (et non 5432) afin de ne
+# pas entrer en conflit avec une installation PostgreSQL locale. L'URL de
+# connexion par défaut dans .env.example utilise donc le port 5433.
+# ---------------------------------------------------------------------------
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: docagent-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: docagent
+      POSTGRES_USER: docagent
+      POSTGRES_PASSWORD: docagent
+    ports:
+      - "5433:5432"
+    volumes:
+      - docagent_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docagent -d docagent"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: docagent-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - docagent_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  docagent_pgdata:
+  docagent_redisdata:
