@@ -6,6 +6,7 @@ Active l'extension PostgreSQL ``vector`` (pgvector) puis crée les tables
 
 import django.db.models.deletion
 import pgvector.django
+from django.contrib.postgres.operations import CreateExtension
 from django.db import migrations, models
 
 
@@ -16,7 +17,7 @@ class Migration(migrations.Migration):
 
     operations = [
         # CREATE EXTENSION IF NOT EXISTS vector;
-        pgvector.django.VectorExtension(),
+        CreateExtension("vector"),
         migrations.CreateModel(
             name="Document",
             fields=[

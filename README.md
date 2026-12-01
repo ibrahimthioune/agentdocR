@@ -169,6 +169,23 @@ python manage.py createsuperuser
 | `POST` | `/api/documents/{id}/relancer/` | Relance un traitement en échec |
 | `GET` | `/api/health/` | Sonde base de données |
 
+### Documentation Swagger / OpenAPI
+
+| Ressource | URL | Rôle |
+|---|---|---|
+| Swagger UI | `http://127.0.0.1:8000/api/docs/` | Documentation interactive et essais d'appels |
+| ReDoc | `http://127.0.0.1:8000/api/redoc/` | Documentation en lecture seule |
+| Schéma OpenAPI | `http://127.0.0.1:8000/api/schema/` | Fichier YAML consommable par Swagger/Postman |
+
+Pour générer le schéma dans un fichier et le valider :
+
+```bash
+python manage.py spectacular --file schema.yml --validate
+```
+
+Le schéma est aussi généré par `drf-spectacular`, configuré dans
+`agentdoc/settings.py` (`DEFAULT_SCHEMA_CLASS` et `SPECTACULAR_SETTINGS`).
+
 ### Créer un document
 
 ```bash

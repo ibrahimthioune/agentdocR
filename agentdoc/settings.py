@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     "django.contrib.postgres",
     # Tiers
     "rest_framework",
+    "drf_spectacular",
     "corsheaders",
     # Métier
     "documents",
@@ -142,6 +143,41 @@ REST_FRAMEWORK = {
     "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 20,
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+}
+
+# ---------------------------------------------------------------------------
+# Documentation OpenAPI / Swagger
+# ---------------------------------------------------------------------------
+SPECTACULAR_SETTINGS = {
+    "TITLE": "DocAgent API",
+    "DESCRIPTION": (
+        "API REST d'analyse documentaire asynchrone. "
+        "Les documents sont soumis via `POST /api/documents/`, traités par "
+        "des agents Celery, puis consultés avec `GET /api/documents/{id}/`."
+    ),
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "COMPONENT_SPLIT_REQUEST": True,
+    "ENUM_NAME_OVERRIDES": {
+        "DocumentStatutEnum": "documents.models.Document.Statut",
+        "HealthCheckStatutEnum": "documents.serializers.HEALTH_STATUT_CHOICES",
+    },
+    "TAGS": [
+        {
+            "name": "Documents",
+            "description": "Soumission, suivi et relance des traitements de documents.",
+        },
+        {
+            "name": "Santé",
+            "description": "Sondes de disponibilité des dépendances de l'application.",
+        },
+    ],
+    "SWAGGER_UI_SETTINGS": {
+        "deepLinking": True,
+        "displayOperationId": True,
+        "persistAuthorization": True,
+    },
 }
 
 # ---------------------------------------------------------------------------

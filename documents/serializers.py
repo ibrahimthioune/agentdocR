@@ -16,6 +16,8 @@ from .models import Document, ResultatTraitement
 # Longueur maximale d'un document accepté par l'API (sécurité anti-abus).
 MAX_CONTENU = 200_000
 
+HEALTH_STATUT_CHOICES = ("ok", "degrade")
+
 
 def _titre_automatique(contenu: str) -> str:
     """Construit un titre court à partir de la première ligne du document."""
@@ -44,6 +46,19 @@ class ResultatTraitementSerializer(serializers.ModelSerializer):
             "modifie_le",
         ]
         read_only_fields = fields
+
+
+class MessageSerializer(serializers.Serializer):
+    """Réponse d'erreur simple renvoyée par l'API."""
+
+    detail = serializers.CharField()
+
+
+class HealthCheckSerializer(serializers.Serializer):
+    """Réponse de la sonde de disponibilité."""
+
+    statut = serializers.ChoiceField(choices=HEALTH_STATUT_CHOICES)
+    base_de_donnees = serializers.BooleanField()
 
 
 class DocumentCreateSerializer(serializers.ModelSerializer):
@@ -147,8 +162,11 @@ class DocumentSerializer(serializers.ModelSerializer):
 
 
 __all__ = [
+    "HEALTH_STATUT_CHOICES",
     "DocumentCreateSerializer",
     "DocumentListSerializer",
     "DocumentSerializer",
+    "HealthCheckSerializer",
+    "MessageSerializer",
     "ResultatTraitementSerializer",
 ]
