@@ -193,6 +193,9 @@ CELERY_BROKER_TRANSPORT_OPTIONS = {
 # OpenAI / agents
 # ---------------------------------------------------------------------------
 OPENAI_API_KEY = env("OPENAI_API_KEY", default="")
+# Permet d'utiliser un fournisseur compatible OpenAI (Gemini, OpenRouter,
+# Groq, vLLM...) : laisser vide pour api.openai.com.
+OPENAI_BASE_URL = env("OPENAI_BASE_URL", default="")
 OPENAI_MODEL = env("OPENAI_MODEL", default="gpt-4o-mini")
 OPENAI_TEMPERATURE = env("OPENAI_TEMPERATURE")
 OPENAI_TIMEOUT = env("OPENAI_TIMEOUT")

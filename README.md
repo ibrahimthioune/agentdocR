@@ -291,12 +291,20 @@ Réponse une fois terminé (extrait) :
 | `CELERY_BROKER_URL` | `redis://127.0.0.1:6380/0` | Broker Celery |
 | `CELERY_RESULT_BACKEND` | `redis://127.0.0.1:6380/1` | Backend de résultats |
 | `OPENAI_API_KEY` | — | **Obligatoire** |
+| `OPENAI_BASE_URL` | — (api.openai.com) | Endpoint compatible OpenAI (Gemini, OpenRouter…) |
 | `OPENAI_MODEL` | `gpt-4o-mini` | Modèle de chat |
 | `OPENAI_EMBEDDING_MODEL` | `text-embedding-3-small` | Modèle d'embedding (1536 dims) |
 | `DOCAGENT_MAX_CHARS` | `50000` | Troncature d'entrée |
 | `DOCAGENT_ENABLE_RAG` | `True` | Active l'indexation pgvector |
 | `DOCAGENT_CHUNK_SIZE` | `1200` | Taille des chunks |
 | `DOCAGENT_CHUNK_OVERLAP` | `150` | Chevauchement des chunks |
+
+> **Fournisseur compatible OpenAI** : renseigner `OPENAI_BASE_URL` pour utiliser
+> Gemini, OpenRouter, Groq, etc. Exemple avec Gemini :
+> `OPENAI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/` et
+> `OPENAI_MODEL=gemini-4-hydrogen`. Les embeddings `text-embedding-3-small`
+> n'existant pas chez Gemini, mettre `DOCAGENT_ENABLE_RAG=False` (le RAG est
+> optionnel et n'affecte pas le traitement principal).
 
 ---
 

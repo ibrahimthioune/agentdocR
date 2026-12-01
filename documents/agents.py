@@ -376,6 +376,7 @@ def build_llm(json_mode: bool = False) -> Any:
     llm = ChatOpenAI(
         model=settings.OPENAI_MODEL,
         api_key=settings.OPENAI_API_KEY,
+        base_url=settings.OPENAI_BASE_URL or None,
         temperature=settings.OPENAI_TEMPERATURE,
         timeout=settings.OPENAI_TIMEOUT,
         max_retries=settings.OPENAI_MAX_RETRIES,

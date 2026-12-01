@@ -71,6 +71,7 @@ def indexer_document(document: Document) -> int:
     embeddings = OpenAIEmbeddings(
         model=settings.OPENAI_EMBEDDING_MODEL,
         api_key=settings.OPENAI_API_KEY,
+        base_url=settings.OPENAI_BASE_URL or None,
         chunk_size=64,
     )
     vecteurs = embeddings.embed_documents(morceaux)
