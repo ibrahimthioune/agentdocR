@@ -17,10 +17,13 @@ class Migration(migrations.Migration):
 
     operations = [
         # CREATE EXTENSION IF NOT EXISTS vector;
+<<<<<<< HEAD
         # On utilise directement CreateExtension de Django : VectorExtension de
         # pgvector 0.3.6 ne renseigne pas l'attribut ``hints`` attendu par
         # Django 6.1 (AttributeError: 'VectorExtension' object has no attribute
         # 'hints'). Le SQL généré est identique.
+=======
+>>>>>>> b83515451c86f26d295b11954a20f150d22c10cd
         CreateExtension("vector"),
         migrations.CreateModel(
             name="Document",

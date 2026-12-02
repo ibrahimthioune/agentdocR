@@ -14,6 +14,12 @@ from __future__ import annotations
 import logging
 
 from django.db import connection
+from drf_spectacular.utils import (
+    OpenApiExample,
+    OpenApiParameter,
+    OpenApiResponse,
+    extend_schema,
+)
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework.permissions import AllowAny
@@ -24,12 +30,15 @@ from .serializers import (
     DocumentCreateSerializer,
     DocumentListSerializer,
     DocumentSerializer,
+    HealthCheckSerializer,
+    MessageSerializer,
 )
 from .tasks import process_document_task
 
 LOGGER = logging.getLogger(__name__)
 
 
+@extend_schema(tags=["Documents"])
 class DocumentViewSet(
     mixins.CreateModelMixin,
     mixins.ListModelMixin,
@@ -51,9 +60,77 @@ class DocumentViewSet(
             return DocumentListSerializer
         return DocumentSerializer
 
+    @extend_schema(
+        summary="Lister les documents",
+        description=(
+            "Liste paginée des documents, du plus récent au plus ancien. "
+            "20 éléments par page."
+        ),
+        parameters=[
+            OpenApiParameter(
+                name="page",
+                type=int,
+                location=OpenApiParameter.QUERY,
+                required=False,
+                description="Numéro de page (1 par défaut).",
+            )
+        ],
+        responses={200: DocumentListSerializer},
+    )
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
+
     # ------------------------------------------------------------------
     # Création + planification
     # ------------------------------------------------------------------
+    @extend_schema(
+        summary="Créer un document",
+        description=(
+            "Crée un document et publie son traitement dans Celery. La réponse "
+            "est immédiate : le résultat sera disponible plus tard via "
+            "`GET /api/documents/{id}/`."
+        ),
+        request=DocumentCreateSerializer,
+        responses={
+            201: OpenApiResponse(
+                response=DocumentSerializer,
+                description="Document créé et traitement planifié.",
+                examples=[
+                    OpenApiExample(
+                        "Réponse 201",
+                        value={
+                            "id": 1,
+                            "titre": "Compte rendu de réunion",
+                            "statut": "en_attente",
+                            "statut_libelle": "En attente",
+                            "tache_id": "3f1c2a9e-...",
+                            "erreur": "",
+                            "resultat": None,
+                        },
+                        response_only=True,
+                        status_codes=["201"],
+                    )
+                ],
+            ),
+            400: OpenApiResponse(
+                response=MessageSerializer,
+                description="Données invalides : texte trop court ou JSON mal formé.",
+            ),
+        },
+        examples=[
+            OpenApiExample(
+                "Document d'exemple",
+                value={
+                    "titre": "Compte rendu de réunion - Lancement DocAgent",
+                    "contenu_brut": (
+                        "La réunion de lancement du projet DocAgent s'est tenue "
+                        "le 12 mars 2026 avec l'équipe."
+                    ),
+                },
+                request_only=True,
+            )
+        ],
+    )
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -91,9 +168,43 @@ class DocumentViewSet(
         if tache_id:
             Document.objects.filter(pk=document.pk).update(tache_id=tache_id)
 
+    @extend_schema(
+        summary="Consulter un document",
+        description=(
+            "Retourne le statut, les métadonnées de traitement et le résultat "
+            "complet produit par les agents. `resultat` vaut `null` tant que le "
+            "traitement n'est pas terminé."
+        ),
+        responses={
+            200: DocumentSerializer,
+            404: OpenApiResponse(description="Document introuvable."),
+        },
+    )
+    def retrieve(self, request, *args, **kwargs):
+        return super().retrieve(request, *args, **kwargs)
+
     # ------------------------------------------------------------------
     # Relance manuelle
     # ------------------------------------------------------------------
+    @extend_schema(
+        summary="Relancer un traitement",
+        description=(
+            "Réinitialise le statut du document et republie la tâche Celery. "
+            "Renvoie `409` si le document est déjà en cours de traitement."
+        ),
+        request=None,
+        responses={
+            202: OpenApiResponse(
+                response=DocumentSerializer,
+                description="Traitement replanifié.",
+            ),
+            404: OpenApiResponse(description="Document introuvable."),
+            409: OpenApiResponse(
+                response=MessageSerializer,
+                description="Le document est déjà en cours de traitement.",
+            ),
+        },
+    )
     @action(detail=True, methods=["post"])
     def relancer(self, request, pk=None):
         """Relance un document en échec (ou resté bloqué)."""
@@ -116,6 +227,32 @@ class DocumentViewSet(
         )
 
 
+@extend_schema(
+    tags=["Santé"],
+    summary="Sonde de disponibilité",
+    description=(
+        "Exécute `SELECT 1` sur PostgreSQL. Renvoie `503` si la base est "
+        "injoignable."
+    ),
+    responses={
+        200: OpenApiResponse(
+            response=HealthCheckSerializer,
+            description="Application et base disponibles.",
+            examples=[
+                OpenApiExample(
+                    "Réponse 200",
+                    value={"statut": "ok", "base_de_donnees": True},
+                    response_only=True,
+                    status_codes=["200"],
+                )
+            ],
+        ),
+        503: OpenApiResponse(
+            response=HealthCheckSerializer,
+            description="Base de données indisponible.",
+        ),
+    },
+)
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def health_check(request):
